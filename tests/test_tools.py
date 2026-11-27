@@ -222,6 +222,50 @@ class TestToolOrchestrator(unittest.TestCase):
         self.assertIn("opened Youtube", result.message)
         mock_open.assert_called_once()
 
+    def _assert_two_websites(self, message: str, first_url: str, second_url: str) -> None:
+        with patch("tools.builtin.open_website.webbrowser.open", return_value=True) as mock_open:
+            result = self.orchestrator.try_handle(message)
+
+        self.assertIsNotNone(result)
+        self.assertTrue(result.success)
+        opened = [call.args[0] for call in mock_open.call_args_list]
+        self.assertEqual(opened, [first_url, second_url])
+
+    def test_comma_separated_websites(self) -> None:
+        self._assert_two_websites(
+            "Open YouTube, GitHub",
+            "https://www.youtube.com",
+            "https://github.com",
+        )
+
+    def test_ampersand_separated_websites(self) -> None:
+        self._assert_two_websites(
+            "Open YouTube & LeetCode",
+            "https://www.youtube.com",
+            "https://leetcode.com",
+        )
+
+    def test_semicolon_separated_websites(self) -> None:
+        self._assert_two_websites(
+            "Open Google; GitHub",
+            "https://www.google.com",
+            "https://github.com",
+        )
+
+    def test_and_separated_websites(self) -> None:
+        self._assert_two_websites(
+            "Open YouTube and GitHub",
+            "https://www.youtube.com",
+            "https://github.com",
+        )
+
+    def test_then_separated_commands(self) -> None:
+        self._assert_two_websites(
+            "Open YouTube then open LeetCode",
+            "https://www.youtube.com",
+            "https://leetcode.com",
+        )
+
     def test_no_duplicate_tool_execution(self) -> None:
         with patch("tools.builtin.open_website.webbrowser.open", return_value=True) as mock_open:
             self.orchestrator.try_handle("Open YouTube and open YouTube")

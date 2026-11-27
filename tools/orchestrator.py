@@ -29,7 +29,7 @@ SHUTDOWN_NEGATION_PATTERNS = (
 )
 
 CLAUSE_SPLIT_PATTERN = re.compile(
-    r"\b(?:and then|then|after that|also|,|;|&|and)\b",
+    r"\b(?:and then|then|after that|also|and)\b|[,;&]",
     re.IGNORECASE,
 )
 
